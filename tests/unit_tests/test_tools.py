@@ -231,6 +231,7 @@ def test_invalid_record_id_rejected(sf_tool: SalesforceTool, record_id: str) -> 
         "https://evil.example/services/data/v59.0/query/01g-2000",
         "@evil.example/services/data/v59.0/query/01g-2000",
         "01gD0000002HU6KIAW-2000",
+        "/services/data/v59.0/query/01gD0000002HU6KIAW-2000\n",
     ],
 )
 def test_invalid_next_records_url_rejected(

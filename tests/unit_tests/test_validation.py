@@ -89,7 +89,15 @@ def test_valid_next_records_urls(url: str) -> None:
 
 @pytest.mark.parametrize(
     "url",
-    ["", None, "/services/data/v59.0/query/", "/services/data/query/01g-2000"],
+    [
+        "",
+        None,
+        "/services/data/v59.0/query/",
+        "/services/data/query/01g-2000",
+        "/services/data/v59.0/query/01gD0000002HU6KIAW-2000\n",
+        " /services/data/v59.0/query/01gD0000002HU6KIAW-2000",
+        "/services/data/v59.0/query/01gD0000002HU6KIAW-2000?x=1",
+    ],
 )
 def test_invalid_next_records_urls(url: Any) -> None:
     with pytest.raises(ValueError, match="Invalid nextRecordsUrl"):
