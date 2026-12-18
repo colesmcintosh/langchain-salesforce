@@ -6,6 +6,7 @@ import pytest
 
 from langchain_salesforce.validation import (
     validate_api_name,
+    validate_next_records_url,
     validate_record_id,
     validate_record_reference,
 )
@@ -73,3 +74,23 @@ def test_valid_record_references(reference: str) -> None:
 def test_invalid_record_references(reference: str, message: str) -> None:
     with pytest.raises(ValueError, match=message):
         validate_record_reference(reference)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/services/data/v59.0/query/01gD0000002HU6KIAW-2000",
+        "/services/data/v62.0/queryAll/01gD0000002HU6KIAW-4000",
+    ],
+)
+def test_valid_next_records_urls(url: str) -> None:
+    assert validate_next_records_url(url) == url
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["", None, "/services/data/v59.0/query/", "/services/data/query/01g-2000"],
+)
+def test_invalid_next_records_urls(url: Any) -> None:
+    with pytest.raises(ValueError, match="Invalid nextRecordsUrl"):
+        validate_next_records_url(url)

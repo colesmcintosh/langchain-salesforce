@@ -27,6 +27,13 @@ class SalesforceQueryInput(BaseModel):
         None,
         description="The SOQL query string for the 'query' and 'query_all' operations",
     )
+    next_records_url: Optional[str] = Field(
+        None,
+        description=(
+            "The 'nextRecordsUrl' from a previous 'query' or 'query_more' result, "
+            "for the 'query_more' operation"
+        ),
+    )
     search: Optional[str] = Field(
         None,
         description=(

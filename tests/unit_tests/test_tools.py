@@ -13,7 +13,9 @@ from tests.mocks import (
     EMAIL_FIELD,
     GET_RESULT,
     NAME_FIELD,
+    NEXT_RECORDS_URL,
     QUERY,
+    QUERY_MORE_RESULT,
     QUERY_RESULT,
     RECORD_ID,
     RECORD_ID_18,
@@ -35,6 +37,14 @@ OPERATION_CASES = [
         QUERY_RESULT,
         lambda sf: sf.query.assert_called_once_with(QUERY),
         id="query",
+    ),
+    pytest.param(
+        {"operation": "query_more", "next_records_url": NEXT_RECORDS_URL},
+        QUERY_MORE_RESULT,
+        lambda sf: sf.query_more.assert_called_once_with(
+            NEXT_RECORDS_URL, identifier_is_url=True
+        ),
+        id="query_more",
     ),
     pytest.param(
         {"operation": "query_all", "query": QUERY},
@@ -155,6 +165,7 @@ async def test_operation_async(
     ("call", "missing"),
     [
         ({"operation": "query"}, "query"),
+        ({"operation": "query_more"}, "next_records_url"),
         ({"operation": "query_all"}, "query"),
         ({"operation": "search"}, "search"),
         ({"operation": "describe"}, "object_name"),
@@ -209,6 +220,26 @@ def test_invalid_record_id_rejected(sf_tool: SalesforceTool, record_id: str) -> 
         sf_tool.invoke(
             {"operation": "delete", "object_name": "Contact", "record_id": record_id}
         )
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/services/apexrest/Anything",
+        "/services/data/v59.0/sobjects/Account",
+        "/services/data/v59.0/query/../sobjects",
+        "https://evil.example/services/data/v59.0/query/01g-2000",
+        "@evil.example/services/data/v59.0/query/01g-2000",
+        "01gD0000002HU6KIAW-2000",
+    ],
+)
+def test_invalid_next_records_url_rejected(
+    sf_tool: SalesforceTool, mock_sf: MagicMock, url: str
+) -> None:
+    """Only a query locator path is ever requested on the org."""
+    with pytest.raises(ValueError, match="Invalid nextRecordsUrl"):
+        sf_tool.invoke({"operation": "query_more", "next_records_url": url})
+    mock_sf.query_more.assert_not_called()
 
 
 def test_field_metadata_not_found(sf_tool: SalesforceTool) -> None:

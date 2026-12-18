@@ -13,6 +13,12 @@ QUERY = "SELECT Id, Name FROM Account LIMIT 1"
 SOSL = "FIND {Test} IN ALL FIELDS RETURNING Account(Id, Name)"
 
 QUERY_RESULT: Dict[str, Any] = {"records": [{"Id": "1", "Name": "Test"}]}
+NEXT_RECORDS_URL = "/services/data/v59.0/query/01gD0000002HU6KIAW-2000"
+QUERY_MORE_RESULT: Dict[str, Any] = {
+    "done": True,
+    "totalSize": 2001,
+    "records": [{"Id": "2", "Name": "Test 2"}],
+}
 SEARCH_RESULT: Dict[str, Any] = {"searchRecords": [{"Id": "1", "Name": "Test"}]}
 SOBJECTS: List[Dict[str, Any]] = [{"name": "Account"}]
 CREATE_RESULT: Dict[str, Any] = {"id": "1", "success": True, "errors": []}
@@ -61,6 +67,7 @@ def make_salesforce() -> MagicMock:
     salesforce = MagicMock(spec=Salesforce)
     salesforce.query.return_value = QUERY_RESULT
     salesforce.query_all.return_value = QUERY_RESULT
+    salesforce.query_more.return_value = QUERY_MORE_RESULT
     salesforce.search.return_value = SEARCH_RESULT
     salesforce.describe.return_value = {"sobjects": SOBJECTS}
     salesforce.Account = make_sobject(EMAIL_FIELD, NAME_FIELD)
