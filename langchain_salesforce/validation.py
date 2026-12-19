@@ -18,6 +18,13 @@ API_NAME_RE: Pattern[str] = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 #: case-insensitive checksum suffix.
 RECORD_ID_RE: Pattern[str] = re.compile(r"^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$")
 
+#: The ``nextRecordsUrl`` of a paged query, e.g.
+#: ``/services/data/v59.0/query/01gD0000002HU6KIAW-2000``. Matched with
+#: ``fullmatch`` so that nothing, not even a trailing newline, follows the locator.
+NEXT_RECORDS_URL_RE: Pattern[str] = re.compile(
+    r"/services/data/v[0-9]+\.[0-9]+/query(?:All)?/[A-Za-z0-9]+-[0-9]+"
+)
+
 
 def validate_api_name(name: str, kind: str = "object name") -> str:
     """Return ``name`` if it is a well formed Salesforce API name.
@@ -70,3 +77,21 @@ def validate_record_reference(reference: str) -> str:
             )
         return reference
     return validate_record_id(reference)
+
+
+def validate_next_records_url(url: str) -> str:
+    """Return ``url`` if it is the ``nextRecordsUrl`` of a paged SOQL query.
+
+    The path is requested on the org's own instance, so anything other than a
+    query locator is rejected rather than handed to the client.
+
+    Raises:
+        ValueError: If ``url`` is not a ``/services/data/vXX.X/query/...`` path.
+    """
+    if not isinstance(url, str) or not NEXT_RECORDS_URL_RE.fullmatch(url):
+        raise ValueError(
+            f"Invalid nextRecordsUrl: {url!r}. Pass the 'nextRecordsUrl' value from "
+            "a previous 'query' or 'query_more' result, e.g. "
+            "'/services/data/v59.0/query/01gD0000002HU6KIAW-2000'."
+        )
+    return url

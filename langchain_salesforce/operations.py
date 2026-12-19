@@ -13,6 +13,7 @@ from simple_salesforce import Salesforce
 from langchain_salesforce.client import get_sobject
 from langchain_salesforce.validation import (
     validate_api_name,
+    validate_next_records_url,
     validate_record_id,
     validate_record_reference,
 )
@@ -81,6 +82,19 @@ def _write_result(result: Any, record_id: Any = None) -> Dict[str, Any]:
 )
 def _query(salesforce: Salesforce, params: Params) -> Any:
     return salesforce.query(params["query"])
+
+
+@operation(
+    "query_more",
+    "next_records_url",
+    summary=(
+        "fetch the next batch of a 'query' result whose 'done' is false, using "
+        "its 'nextRecordsUrl'"
+    ),
+)
+def _query_more(salesforce: Salesforce, params: Params) -> Any:
+    url = validate_next_records_url(params["next_records_url"])
+    return salesforce.query_more(url, identifier_is_url=True)
 
 
 @operation(

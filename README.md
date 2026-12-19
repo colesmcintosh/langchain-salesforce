@@ -44,6 +44,7 @@ result = tool.invoke({
 | Operation | Description | Required Parameters |
 |-----------|-------------|---------------------|
 | `query` | Execute a SOQL query (first batch, up to 2000 records) | `query` |
+| `query_more` | Fetch the next batch of a `query` result, one page at a time | `next_records_url` |
 | `query_all` | Execute a SOQL query and follow pagination for every record | `query` |
 | `search` | Execute a SOSL search | `search` |
 | `describe` | Get an object schema | `object_name` |
