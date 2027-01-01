@@ -9,6 +9,7 @@ client attributes such as ``session`` or ``__class__``.
 
 import re
 from typing import Pattern
+from urllib.parse import quote
 
 #: API names: start with a letter, then letters, digits or underscores. This also
 #: covers namespaced and custom names such as ``ns__My_Object__c``.
@@ -59,10 +60,12 @@ def validate_record_id(record_id: str) -> str:
 
 
 def validate_record_reference(reference: str) -> str:
-    """Return ``reference`` if it identifies a record for an upsert.
+    """Return the URL path that identifies a record for an upsert.
 
     Upserts address a record either by its Salesforce ID or by an external ID,
-    written as ``ExternalIdField__c/value``.
+    written as ``ExternalIdField__c/value``. The value is given as it is stored in
+    Salesforce and percent-encoded here: simple-salesforce puts it in the request
+    URL as is, where ``A#1`` or ``A?1`` would address the record ``A`` instead.
 
     Raises:
         ValueError: If ``reference`` is neither form.
@@ -70,12 +73,13 @@ def validate_record_reference(reference: str) -> str:
     if isinstance(reference, str) and "/" in reference:
         field_name, _, external_id = reference.partition("/")
         validate_api_name(field_name, "external ID field name")
-        if not external_id or "/" in external_id:
+        # "." and ".." cannot be escaped: URL clients resolve them as path segments.
+        if external_id in ("", ".", "..") or "/" in external_id:
             raise ValueError(
                 f"Invalid Salesforce external ID reference: {reference!r}. Use "
                 "'ExternalIdField__c/value'."
             )
-        return reference
+        return f"{field_name}/{quote(external_id, safe='')}"
     return validate_record_id(reference)
 
 

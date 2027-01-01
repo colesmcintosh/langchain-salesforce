@@ -173,7 +173,9 @@ def _update(salesforce: Salesforce, params: Params) -> Any:
 def _upsert(salesforce: Salesforce, params: Params) -> Any:
     reference = validate_record_reference(params["record_id"])
     sobject = get_sobject(salesforce, params["object_name"])
-    return _write_result(sobject.upsert(reference, params["record_data"]), reference)
+    return _write_result(
+        sobject.upsert(reference, params["record_data"]), params["record_id"]
+    )
 
 
 @operation("delete", "object_name", "record_id", summary="delete a record")
