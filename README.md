@@ -93,7 +93,8 @@ tool.invoke({
 })
 tool.invoke({"operation": "delete", "object_name": "Contact", "record_id": "003XXXXXXXXXXXXXXX"})
 
-# Upsert by external ID
+# Upsert by external ID. Write the value as it is stored in Salesforce; the tool
+# percent-encodes it for the request URL.
 tool.invoke({
     "operation": "upsert",
     "object_name": "Contact",

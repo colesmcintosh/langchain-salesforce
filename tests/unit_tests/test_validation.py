@@ -68,6 +68,8 @@ def test_valid_record_references(reference: str) -> None:
         ("bad name/1", "Invalid Salesforce external ID field name"),
         ("External_Id__c/", "Invalid Salesforce external ID reference"),
         ("External_Id__c/a/b", "Invalid Salesforce external ID reference"),
+        ("External_Id__c/.", "Invalid Salesforce external ID reference"),
+        ("External_Id__c/..", "Invalid Salesforce external ID reference"),
         ("nope", "Invalid Salesforce record ID"),
     ],
 )

@@ -49,7 +49,8 @@ class SalesforceQueryInput(BaseModel):
         description=(
             "Salesforce record ID for get/update/delete operations. For 'upsert' "
             "an external ID may be used instead, written as "
-            "'ExternalIdField__c/value'."
+            "'ExternalIdField__c/value'. Give the value as it is stored in "
+            "Salesforce, not percent-encoded; the tool encodes it."
         ),
     )
     field_name: Optional[str] = Field(
